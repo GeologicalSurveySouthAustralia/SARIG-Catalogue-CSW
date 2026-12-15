@@ -7,12 +7,6 @@ This repository contains user-facing examples for the SARIG catalogue. They cove
 - **CKAN Action API** for package metadata and file-oriented workflows
 - **OGC CSW** for catalogue metadata discovery
 
-## Verification status
-
-On 15 December 2026, the SARIG production gateway returned HTTP 403 for the default Python `requests` user agent on the tested CKAN search and record requests. The same requests returned valid JSON with the descriptive `SARIG-CKAN-Example/1.0` client identifier used by these examples. The examples use normal TLS certificate verification.
-
-Production CSW `GetCapabilities` requests for versions 2.0.2 and 3.0.0 returned HTTP 403 from the verification workstation. If your workflow requires CSW and you receive a 403, send the SARIG team the request URL, timestamp and any request ID returned by the server.
-
 ## CSW information
 
 ### What is CSW?
@@ -48,6 +42,8 @@ Successful `GetCapabilities` and `GetDomain` responses are XML documents. Check 
 - `recently_changed_packages_activity_list`: retrieve recent package activity metadata
 
 The repository examples use `/api/3/action/` consistently.
+
+When calling CKAN from Python, send a descriptive `User-Agent`. These examples use `SARIG-CKAN-Example/1.0` and keep TLS certificate verification enabled.
 
 ## Included examples
 
@@ -103,6 +99,10 @@ pip install owslib requests pandas
 3. Confirm the service endpoint and request version you intend to use.
 4. Run the example.
 5. If the live service behavior differs from the example assumptions, update the example before using it in an automated workflow.
+
+## Troubleshooting
+
+If you receive HTTP 403, send the SARIG team the request URL, UTC timestamp and any request ID returned by the service. Use the CKAN examples for public catalogue searches and downloads. See the [catalogue access issue](https://github.com/GeologicalSurveySouthAustralia/SARIG-Catalogue-CSW/issues/3) for the reproduction and investigation.
 
 ## Re-validation checklist
 
