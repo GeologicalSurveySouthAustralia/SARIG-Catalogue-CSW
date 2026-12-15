@@ -2,24 +2,16 @@
 
 ## Repository scope
 
-This repository contains user-facing examples for the SARIG catalogue:
+This repository contains user-facing examples for the SARIG catalogue. They cover two interfaces:
 
-- `/home/runner/work/SARIG-Catalogue-CSW/SARIG-Catalogue-CSW/README.md`
-- `/home/runner/work/SARIG-Catalogue-CSW/SARIG-Catalogue-CSW/Access SARIG CSW from Notebook.ipynb`
-- `/home/runner/work/SARIG-Catalogue-CSW/SARIG-Catalogue-CSW/Search and Download CSW Data Example.ipynb`
-- `/home/runner/work/SARIG-Catalogue-CSW/SARIG-Catalogue-CSW/Downloader Example for Professional User.py`
-
-The examples cover two interfaces exposed by the SARIG catalogue:
-
-- **OGC CSW** for catalogue metadata discovery
 - **CKAN Action API** for package metadata and file-oriented workflows
+- **OGC CSW** for catalogue metadata discovery
 
 ## Verification status
 
-- **Last reviewed:** 2026-06-24
-- **Review scope:** in-repository fact check and context update across documentation, notebooks, and Python example code
-- **Live endpoint verification:** not completed from this environment because `catalog.sarig.sa.gov.au` did not resolve during review
-- **Current guidance:** treat exact service capabilities, limits, and availability as runtime-dependent; confirm them against the live endpoints before depending on them in production workflows
+On 15 December 2026, the SARIG production gateway returned HTTP 403 for the default Python `requests` user agent on the tested CKAN search and record requests. The same requests returned valid JSON with the descriptive `SARIG-CKAN-Example/1.0` client identifier used by these examples. The examples use normal TLS certificate verification.
+
+Production CSW `GetCapabilities` requests for versions 2.0.2 and 3.0.0 returned HTTP 403 from the verification workstation. If your workflow requires CSW and you receive a 403, send the SARIG team the request URL, timestamp and any request ID returned by the server.
 
 ## CSW information
 
@@ -40,11 +32,11 @@ In simpler terms, it is a way to search for information about maps, datasets, an
 ### CSW endpoint
 
 - Base endpoint: `https://catalog.sarig.sa.gov.au/csw`
-- Example stable capabilities request: `https://catalog.sarig.sa.gov.au/csw?service=CSW&request=GetCapabilities&version=2.0.2`
+- Example capabilities request: `https://catalog.sarig.sa.gov.au/csw?service=CSW&request=GetCapabilities&version=2.0.2`
 - Repository examples treat **CSW 2.0.2** as the default request version
 - Any **CSW 3.0.0** references in this repository should be treated as evaluation or testing context unless re-verified
 
-CSW responses are XML documents. If you call `GetCapabilities` or `GetDomain` from Python, handle the response as XML text or parse it with an XML library instead of expecting JSON.
+Successful `GetCapabilities` and `GetDomain` responses are XML documents. Check the HTTP status before parsing the XML.
 
 ### CKAN Action API endpoints
 
@@ -55,29 +47,31 @@ CSW responses are XML documents. If you call `GetCapabilities` or `GetDomain` fr
 - `status_show`: retrieve CKAN instance status
 - `recently_changed_packages_activity_list`: retrieve recent package activity metadata
 
-The repository examples now use `/api/3/action/` consistently.
+The repository examples use `/api/3/action/` consistently.
 
 ## Included examples
 
-### `/home/runner/work/SARIG-Catalogue-CSW/SARIG-Catalogue-CSW/Access SARIG CSW from Notebook.ipynb`
+### [Search catalogue records and download one resource](Search%20and%20Download%20CSW%20Data%20Example.ipynb)
 
-Notebook examples for:
+Search for CKAN packages by name or keyword. Use `package_show` to retrieve a known package and select a resource in `result.resources` by its ID. The notebook downloads a public groundwater report and also includes an optional OWSLib example for CSW keyword searches.
 
-- retrieving CSW capabilities
-- retrieving CSW domain values
-- understanding CSW use cases
+### [Download PDFs from search results](sarig_bulk_pdf.py)
 
-### `/home/runner/work/SARIG-Catalogue-CSW/SARIG-Catalogue-CSW/Search and Download CSW Data Example.ipynb`
+```bash
+python -m pip install requests
+python sarig_bulk_pdf.py "groundwater" --dry-run --limit 20
+python sarig_bulk_pdf.py "groundwater" --limit 200 --out groundwater_pdfs
+```
 
-Notebook examples for:
+The script searches catalogue metadata, walks through the result pages and names each PDF using its CKAN resource ID. It prints the package name, resource title and filename. `--limit` caps the number of pending PDFs listed or attempted on one run. Existing files are skipped, including when the source has updated a resource using the same ID.
 
-- searching CSW records with OWSLib
-- searching CKAN packages by name
-- retrieving package metadata and downloading a resource URL from `package_show`
+### [Check CSW capabilities and domain values](Access%20SARIG%20CSW%20from%20Notebook.ipynb)
 
-### `/home/runner/work/SARIG-Catalogue-CSW/SARIG-Catalogue-CSW/Downloader Example for Professional User.py`
+Retrieve XML capabilities and domain values from the production endpoint. The notebook displays the HTTP status if the gateway responds with 403.
 
-Python example for downloading **recent package activity metadata** from the CKAN Action API into CSV format.
+### [Export recent catalogue activity](Downloader%20Example%20for%20Professional%20User.py)
+
+Export recent CKAN activity metadata to `datafolder/sarig_recently_changed_packages_activity.csv`.
 
 ## Requirements
 
@@ -100,14 +94,6 @@ pip install owslib requests pandas
 3. Confirm the service endpoint and request version you intend to use.
 4. Run the example.
 5. If the live service behavior differs from the example assumptions, update the example before using it in an automated workflow.
-
-## Fact-check notes applied in this update
-
-- Removed stale operational notes about UAT links and temporary robots-based restrictions.
-- Standardised CKAN examples on `/api/3/action/`.
-- Clarified that CSW examples return XML, not JSON.
-- Aligned download examples with CKAN `package_show` resource handling.
-- Removed hard-coded capability constraints that were not re-verified against a live `GetCapabilities` response during this review.
 
 ## Re-validation checklist
 
