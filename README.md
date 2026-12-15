@@ -7,6 +7,21 @@ This repository contains user-facing examples for the SARIG catalogue. They cove
 - **CKAN Action API** for package metadata and file-oriented workflows
 - **OGC CSW** for catalogue metadata discovery
 
+## Catalogue topics
+
+Use these example topics as catalogue search terms:
+
+- Geoscientific Information
+- Earth Sciences
+- Geology
+- Historical Geology
+- Primary Mining And Extraction Of Mineral Resources
+- Geomatic Engineering
+- Information And Computing Sciences
+- Geophysics
+- Regional Geology
+- Archaeology
+
 ## CSW information
 
 ### What is CSW?
@@ -35,9 +50,9 @@ Successful `GetCapabilities` and `GetDomain` responses are XML documents. Check 
 ### CKAN Action API endpoints
 
 - Base endpoint: `https://catalog.sarig.sa.gov.au/api/3/action/`
-- `package_search`: search package metadata
+- [`package_search`](https://catalog.sarig.sa.gov.au/api/3/action/package_search?fq=name:mesac12583): search package metadata
 - `package_show`: retrieve one package and its resources
-- `package_list`: list package identifiers
+- [`package_list`](https://catalog.sarig.sa.gov.au/api/3/action/package_list): list package identifiers
 - `status_show`: retrieve CKAN instance status
 - `recently_changed_packages_activity_list`: retrieve recent package activity metadata
 
