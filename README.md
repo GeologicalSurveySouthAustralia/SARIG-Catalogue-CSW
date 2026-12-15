@@ -53,7 +53,7 @@ The repository examples use `/api/3/action/` consistently.
 
 ### [Search catalogue records and download one resource](Search%20and%20Download%20CSW%20Data%20Example.ipynb)
 
-Search for CKAN packages by name or keyword. Use `package_show` to retrieve a known package and select a resource in `result.resources` by its ID. The notebook downloads a public groundwater report and also includes an optional OWSLib example for CSW keyword searches.
+Search for CKAN packages by name or keyword. Use `package_show` to retrieve a known package and select a resource in `result.resources` by its ID. Open the notebook from this repository with `sarig_bulk_pdf.py` alongside it. Both examples check the PDF signature before saving a file. The notebook also includes an optional OWSLib example for CSW keyword searches.
 
 ### [Download PDFs from search results](sarig_bulk_pdf.py)
 
@@ -63,7 +63,16 @@ python sarig_bulk_pdf.py "groundwater" --dry-run --limit 20
 python sarig_bulk_pdf.py "groundwater" --limit 200 --out groundwater_pdfs
 ```
 
-The script searches catalogue metadata, walks through the result pages and names each PDF using its CKAN resource ID. It prints the package name, resource title and filename. `--limit` caps the number of pending PDFs listed or attempted on one run. Existing files are skipped, including when the source has updated a resource using the same ID.
+The script searches catalogue metadata, walks through the result pages and names each PDF using its CKAN resource ID. It prints the package name, resource title and filename. `--limit` caps the number of PDFs listed or attempted per run. Regular runs skip existing files so you can resume an interrupted batch.
+
+Use `--refresh` with the same output directory to fetch current copies, including resources already saved under the same ID. Each selected file is downloaded in full. The script replaces an existing file only after the new download completes and passes the PDF signature check. Use a specific query or `--fq` to limit the files refreshed.
+
+```bash
+python sarig_bulk_pdf.py "groundwater" --refresh --dry-run --limit 20 --out groundwater_pdfs
+python sarig_bulk_pdf.py "groundwater" --refresh --limit 20 --out groundwater_pdfs
+```
+
+Run the PDF downloader regression tests from the repository with `python -m unittest discover -s tests`.
 
 ### [Check CSW capabilities and domain values](Access%20SARIG%20CSW%20from%20Notebook.ipynb)
 

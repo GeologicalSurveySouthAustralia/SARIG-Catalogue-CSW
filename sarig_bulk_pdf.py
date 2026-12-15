@@ -56,6 +56,7 @@ def pdf_resources(session, query, filter_query):
 
 
 def download_pdf(session, url, destination):
+    """Check the PDF signature and replace the destination after a complete download."""
     partial = None
     try:
         with session.get(url, stream=True, timeout=(5, 60)) as response:
@@ -63,14 +64,22 @@ def download_pdf(session, url, destination):
             if response.status_code != 200:
                 raise ValueError(f"Expected a full response, got HTTP {response.status_code}")
 
+            content_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
+            if content_type in {"text/html", "application/xhtml+xml"}:
+                raise ValueError("Expected a PDF but received an HTML response")
+
             chunks = response.iter_content(chunk_size=64 * 1024)
-            first = next(chunks, b"")
-            if b"%PDF-" not in first[:1024]:
+            beginning = bytearray()
+            for chunk in chunks:
+                beginning.extend(chunk)
+                if len(beginning) >= 1024:
+                    break
+            if b"%PDF-" not in beginning[:1024]:
                 raise ValueError("The response does not have a PDF signature")
 
             with NamedTemporaryFile(dir=destination.parent, suffix=".part", delete=False) as file:
                 partial = Path(file.name)
-                file.write(first)
+                file.write(beginning)
                 for chunk in chunks:
                     file.write(chunk)
 
@@ -80,14 +89,15 @@ def download_pdf(session, url, destination):
             partial.unlink(missing_ok=True)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query", help="CKAN search query, for example groundwater")
     parser.add_argument("--fq", help="Optional CKAN filter query")
     parser.add_argument("--out", type=Path, default=Path("sarig_pdfs"))
-    parser.add_argument("--limit", type=int, default=20, help="Maximum new PDFs to list or attempt")
-    parser.add_argument("--dry-run", action="store_true", help="List pending PDFs without downloading")
-    args = parser.parse_args()
+    parser.add_argument("--limit", type=int, default=20, help="Maximum PDFs to list or attempt")
+    parser.add_argument("--dry-run", action="store_true", help="List selected PDFs without downloading")
+    parser.add_argument("--refresh", action="store_true", help="Download selected PDFs even if files exist")
+    args = parser.parse_args(argv)
     if args.limit < 1:
         parser.error("--limit must be at least 1")
 
@@ -105,7 +115,7 @@ def main():
 
         for dataset, resource, resource_id in pdf_resources(session, args.query, args.fq):
             target = args.out / f"{resource_id}.pdf"
-            if resource_id in seen or target.is_file():
+            if resource_id in seen or (not args.refresh and target.is_file()):
                 continue
 
             seen.add(resource_id)
@@ -125,7 +135,8 @@ def main():
                 break
 
     if args.dry_run:
-        print(f"Pending PDFs listed: {selected}")
+        label = "PDFs listed for download or refresh" if args.refresh else "Pending PDFs listed"
+        print(f"{label}: {selected}")
     else:
         print(f"Downloaded: {downloaded}. Failed: {failed}.")
     return int(failed > 0)
