@@ -165,8 +165,8 @@ This repository content is described as Creative Commons Attribution 4.0 Interna
 The Geological Survey of South Australia (GSSA)  
 The Department for Energy and Mining (DEM)
 
-Head office  
-Level 4, 11 Waymouth Street  
+Head office<br>
+Level 7, 30 Gouger Street<br>
 Adelaide, South Australia 5000
 
-<Dem.sarig@sa.gov.au>
+<DEM.SARIG@sa.gov.au>
