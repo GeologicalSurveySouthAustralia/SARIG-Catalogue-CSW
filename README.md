@@ -1,165 +1,172 @@
 # The Geological Survey of South Australia (GSSA) SARIG Catalogue CSW
 
-## NEW SARIG catalogue and CSW API
-The SARIG Catalogue is a comprehensive online resource providing access to a vast collection of the Department for Energy and Mining (DEM) publications. This platform enables users to efficiently search and discover relevant departmental publications, mineral exploration company reports, and data sets. By leveraging advanced search functionality, users can refine their queries based on keywords, geographic location, time period, and data type. The SARIG Catalogue adheres to OGC standard protocols, ensuring seamless interaction between users and the system.
+## Repository scope
 
-# CSW Information
+This repository contains user-facing examples for the SARIG catalogue. They cover two interfaces:
 
-## What is CSW?
+- **CKAN Action API** for package metadata and file-oriented workflows
+- **OGC CSW** for catalogue metadata discovery
 
-CSW is an Open Geospatial Consortium (OGC) standard that defines a common interface to discover, browse, and query metadata about geospatial data and services. 
-In simpler terms, it's a way to search for information about maps, datasets, and other geospatial resources. 
-Geological surveys use CSW to provide access to metadata describing their geological data, such as maps, reports, and borehole data.
+## Catalogue topics
 
-## Key Concepts
+Use these example topics as catalogue search terms:
 
-* **Metadata:** This is "data about data." It describes the characteristics of a geospatial resource, like its title, description, spatial extent, and keywords.
-* **OGC Standards:** CSW adheres to OGC standards, ensuring interoperability between different systems. This means you can use various software tools to access CSW services.
-* **Requests:** CSW uses standard requests to interact with the server, such as:
-    * **GetCapabilities:** Retrieves information about the CSW service itself.
-    * **DescribeRecord:** Describes the structure of the metadata records.
-    * **GetRecords:** Searches for metadata records based on specified criteria.
+- Geoscientific Information
+- Earth Sciences
+- Geology
+- Historical Geology
+- Primary Mining And Extraction Of Mineral Resources
+- Geomatic Engineering
+- Information And Computing Sciences
+- Geophysics
+- Regional Geology
+- Archaeology
 
-# How to Use SARIG Catalogue CSW Server
+## CSW information
 
-1.  **Identify the CSW Endpoint:**
-    * You'll need the URL of the CSW service. This is often provided by the geological survey on their website.
-    * For example, you would need to locate the specific CSW endpoint from Geological Survey of South Australia.
-- CSW v2.0.2:  [https://catalog.sarig.sa.gov.au/csw?Request=GetCapabilities&service=CSW&version=2.0.2&](https://catalog.sarig.sa.gov.au/csw?Request=GetCapabilities&service=CSW&version=2.0.2)
+### What is CSW?
 
+CSW is an Open Geospatial Consortium (OGC) standard that defines a common interface to discover, browse, and query metadata about geospatial data and services.
 
-- URL links to capabilities document for a Catalogue Service for the Web (CSW), which is a standard for exposing a catalogue of geospatial records in XML.
+In simpler terms, it is a way to search for information about maps, datasets, and other geospatial resources. Geological surveys use CSW to publish metadata describing data such as maps, reports, and borehole information.
 
-2.  **Use CSW Clients:**
-    * Several software tools can act as CSW clients:
-        * **GIS Software:** ArcGIS, QGIS, and other GIS software often have built-in CSW support.
-        * **Web Browsers:** You can send CSW requests directly through a web browser, although this requires understanding the XML syntax.
-        * **Programming Libraries:** Programming languages like Python have libraries (e.g., `owslib`) that can be used to interact with CSW servers.
+### Key concepts
 
-For those who want to use APIs to fetch data in one space, we offer customised Python notebooks and Python files. These files are available on this page, in the files listed above.
+- **Metadata:** data about data, such as title, description, extent, and keywords
+- **OGC standards:** common standards that support interoperability between clients and servers
+- **Core requests:** `GetCapabilities`, `DescribeRecord`, `GetDomain`, `GetRecords`, `GetRecordById`, `GetRepositoryItem`
 
+## How to use the SARIG catalogue services
 
-##  CKAN API endpoint query examples
+### CSW endpoint
 
-### 1. Package Search by Organisation
-- **URL**: [Package Search by Organisation](https://catalog.sarig.sa.gov.au/api/action/package_search?fq=organization:department-for-energy-and-mining)
-- **Description**: This endpoint searches for datasets within the "department-for-energy-and-mining" organisation.
+- Base endpoint: `https://catalog.sarig.sa.gov.au/csw`
+- Example capabilities request: `https://catalog.sarig.sa.gov.au/csw?service=CSW&request=GetCapabilities&version=2.0.2`
+- Repository examples treat **CSW 2.0.2** as the default request version
+- Any **CSW 3.0.0** references in this repository should be treated as evaluation or testing context unless re-verified
 
-### 2. Package Search by Name
-- **URL**: [Package Search by Name](https://catalog.sarig.sa.gov.au/api/action/package_search?fq=name:mesac12583)
-- **Description**: This endpoint searches for a specific dataset by its name, in this case, "mesac12583".
+Successful `GetCapabilities` and `GetDomain` responses are XML documents. Check the HTTP status before parsing the XML.
 
-### 3. Package List
-- **URL**: [Package List](https://catalog.sarig.sa.gov.au/api/action/package_list)
-- **Description**: This endpoint retrieves a list of all available datasets.
+### CKAN Action API endpoints
 
-### 4. CKAN Action API — search for a dataset by name
-- **URL**: [Example: mesac22353](https://catalog.sarig.sa.gov.au/api/action/package_search?fq=name:mesac22353)
-- **Description**: This CKAN Action API endpoint searches for a dataset whose `name` is `mesac22353`.
-- `/api/action/` is CKAN’s standard API path
-- `package_search` is a standard CKAN action
+- Base endpoint: `https://catalog.sarig.sa.gov.au/api/3/action/`
+- [`package_search`](https://catalog.sarig.sa.gov.au/api/3/action/package_search?fq=name:mesac12583): search package metadata
+- `package_show`: retrieve one package and its resources
+- [`package_list`](https://catalog.sarig.sa.gov.au/api/3/action/package_list): list package identifiers
+- `status_show`: retrieve CKAN instance status
+- `recently_changed_packages_activity_list`: retrieve recent package activity metadata
 
-### 5. Status Show
-- **URL**: [Status Show](https://catalog.sarig.sa.gov.au/api/3/action/status_show)
-- **Description**: This endpoint returns the current status of the CKAN instance, including information about the system's health and configuration.
+The repository examples use `/api/3/action/` consistently.
 
+When calling CKAN from Python, send a descriptive `User-Agent`. These examples use `SARIG-CKAN-Example/1.0` and keep TLS certificate verification enabled.
 
-> **Note:** This is the test link for catalogue, pleaase delete "uat." on hiperlink if it has already go alive.
+## Included examples
 
+These screenshots show the examples running in JupyterLab on Windows. Search results and activity counts can change as the catalogue is updated.
 
-## What is new?  
-The SARIG Catalogue CSW has undergone significant enhancements to improve user experience and accessibility. CSW now supports 2.0.2 versions of the OGC Catalogue Service for the Web(CSW) standard protocol. Some Benefits: 
-- **Interoperability**: Ensures seamless operation between different systems by adhering to the same protocol.
-- **Metadata Discovery**: Simplifies the process of discovering relevant geospatial datasets and services.
-- **Standardisation**: Part of the suite of OGC standards promoting consistency and compatibility in the geospatial domain.
+### [Search catalogue records and download one resource](Search%20and%20Download%20CSW%20Data%20Example.ipynb)
 
-![image](https://github.com/user-attachments/assets/46fdafec-c626-4bc7-a106-8621755a5ed1)
-> **Note:** Functions disabled temporarily <https://catalog.sarig.sa.gov.au/robots.txt>, please use browser before CSW activated. 
+Search for CKAN packages by name or keyword. Use `package_show` to retrieve a known package and select a resource in `result.resources` by its ID. Open the notebook from this repository with `sarig_bulk_pdf.py` alongside it. Both examples check the PDF signature before saving a file. The notebook also includes an optional OWSLib example for CSW keyword searches.
 
+The search cell prints the matching package name and report title below the code.
 
-### Key Features
-- **Metadata Querying**: Users are allowed to query metadata based on various criteria such as keywords, spatial extent, temporal coverage, and data format.
-- **Standardised Interface**: Follows a standardised interface for consistent communication between clients (such as web applications) and servers (where metadata is stored). Users can find links to other OGC protocols (such as WMS, WFS) to view and download the actual geospatial data.
+![Jupyter notebook showing the CKAN search for mesac12583 and the matching McLachlan report](GSSA-repo-photos/ckan-search-notebook.png)
 
-### Operations
-- **Operations**: GetCapabilities, DescribeRecord, GetDomain, GetRecords, GetRecordById, GetRepositoryItem
-- **Service and Version**: CSW 2.0.2, 3.0.0(testing)
-- **Constraints**: MaxRecordDefault: 10, PostEncoding: XML, SOAP, XPathQueryables: allowed
-- **Id Capabilities**: EID, FID
+### [Download PDFs from search results](sarig_bulk_pdf.py)
 
-## How to execute API requests with Python?
-- An API call consists of three components: the API endpoint, the requested action, and any filters applied to the returned data.
-- To get started, please refer to the Jupyter notebook provided below.
-- You can use the notebook at this link:  <https://github.com/GeologicalSurveySouthAustralia/SARIG-Catalogue-CSW/blob/194f46b18ea6665695522dd1600d4b3eb894b6dc/Access%20SARIG%20CSW%20from%20Notebook.ipynb>
-- You can run this python script: <https://github.com/GeologicalSurveySouthAustralia/SARIG-Catalogue-CSW/blob/main/Downloader%20Example%20for%20Professional%20User.py>
+```bash
+python -m pip install requests
+python sarig_bulk_pdf.py groundwater --out pdfs --dry-run --limit 2
+python sarig_bulk_pdf.py groundwater --out pdfs --limit 2
+```
 
+The first command after installation previews two reports. The second saves them in the `pdfs` folder and prints the download and failure counts.
+
+![Terminal preview of two groundwater reports followed by two successful downloads and zero failures](GSSA-repo-photos/bulk-download-terminal.png)
+
+The script searches catalogue metadata, walks through the result pages and names each PDF using its CKAN resource ID. It prints the package name, resource title and filename. `--limit` caps the number of PDFs listed or attempted per run. Regular runs skip existing files so you can resume an interrupted batch.
+
+Use `--refresh` with the same output directory to fetch current copies, including resources already saved under the same ID. Each selected file is downloaded in full. The script replaces an existing file only after the new download completes and passes the PDF signature check. Use a specific query or `--fq` to limit the files refreshed.
+
+```bash
+python sarig_bulk_pdf.py "groundwater" --refresh --dry-run --limit 2 --out pdfs
+python sarig_bulk_pdf.py "groundwater" --refresh --limit 2 --out pdfs
+```
+
+Run the PDF downloader regression tests from the repository with `python -m unittest discover -s tests`.
+
+### [Check CSW capabilities and domain values](Access%20SARIG%20CSW%20from%20Notebook.ipynb)
+
+Retrieve XML capabilities and domain values from the production endpoint. The notebook displays the HTTP status if the gateway responds with 403.
+
+### [Export recent catalogue activity](Downloader%20Example%20for%20Professional%20User.py)
+
+Export recent CKAN activity metadata to `datafolder/sarig_recently_changed_packages_activity.csv`.
+
+From the repository directory, run the script in a JupyterLab Python console. The next three lines read the exported CSV and show its dimensions and column names.
+
+```ipython
+%run "Downloader Example for Professional User.py"
+activity = pd.read_csv(OUTPUT)
+activity.shape
+activity.columns.tolist()
+```
+
+![Python console showing the CSV path, 31 activity records and six column names](GSSA-repo-photos/activity-python-console.png)
 
 ## Requirements
 
-To run this notebook, you need to have the following Python packages installed:
+Install the packages required by the examples you want to run:
 
-- `owslib`: For interacting with OGC web services, including CSW.
-- `requests`: For making HTTP requests.
-- `pandas`: For data manipulation and analysis.
-- `numpy`: For numerical operations.
+- `owslib` for CSW notebook examples
+- `requests` for HTTP requests
+- `pandas` for CSV export in the downloader script
 
-You can install these packages using pip:
-````python
-!pip install owslib requests pandas numpy
-````
+Example install command:
 
-## Usage
+```bash
+pip install owslib requests pandas
+```
 
-1. **Clone the Repository**: Download or clone the repository containing the notebook to your local machine.
-   ```bash
-   git clone <https://github.com/GeologicalSurveySouthAustralia/SARIG-Catalogue-CSW>
-2. **Open the Notebook** : Launch Jupyter Notebook and open the SARIG_CSW_Notebook.ipynb file.
-3. **Run Notebook on terminal** :jupyter notebook SARIG_CSW_Notebook.ipynb
-4. **Configure the CSW Server URL**: In the notebook, specify the URL of the SARIG CSW server.
-5. **Run the Notebook Cells**: Execute the cells in the notebook to connect to the SARIG CSW server, perform queries, and handle the results.
+## Usage notes
 
-## Frequent Asked Question for CSW
+1. Clone this repository.
+2. Open the notebook or Python file you want to run.
+3. Confirm the service endpoint and request version you intend to use.
+4. Run the example.
+5. If the live service behavior differs from the example assumptions, update the example before using it in an automated workflow.
 
-### 1. What are the changes in the updated SARIG catalogue?
-The updated SARIG catalogue now includes additional keywords related to various fields such as earth sciences, energy resources and mining. It supports both 2.0.2 and 3.0.0 versions of the OGC CSW standard protocol and provides a direct link to the Department for Energy and Mining website. Moreover, it specifies that there are no access constraints.
+## Troubleshooting
 
-### 2. Where can I access the updated SARIG catalogue?
-You can access the updated SARIG catalogue through the following link: 
-(NEW SARIG catalogue)
+If you receive HTTP 403, send the SARIG team the request URL, UTC timestamp and any request ID returned by the service. Use the CKAN examples for public catalogue searches and downloads. See the [catalogue access issue](https://github.com/GeologicalSurveySouthAustralia/SARIG-Catalogue-CSW/issues/3) for the reproduction and investigation.
 
-### 3. What are the benefits of using OGC CSW?
-OGC CSW ensures interoperability between different systems, simplifies metadata discovery processes in the geospatial domain.
+## Re-validation checklist
 
-### 4. What are the key features of the updated SARIG catalogue?
-The updated SARIG catalogue allows users to query metadata based on various criteria such as keywords, spatial extent, temporal coverage, and data format. It also follows a standardised interface for consistent communication between clients and servers.
+Before future releases or example updates, re-check:
 
-### 5. What operations can I perform with SARIG catalogue CSW?
-You can perform operations such as GetCapabilities, DescribeRecord, GetDomain, GetRecords, GetRecordById, and GetRepositoryItem.
-
-### 6. What are the constraints associated with SARIG catalogue CSW?
-The constraints include MaxRecordDefault set to 10, PostEncoding options of XML and SOAP, and XPathQueryables allowed.
-
-### 7. What scalar capabilities does SARIG catalogue CSW offer?
-SARIG catalogue offers logical and comparison operators, as well as arithmetic functions for filtering.
-
-### 8. What are the ID capabilities of SARIG catalogue CSW?
-SARIG catalogue supports EID (Entity Identifier) and FID (Feature Identifier) for identification purposes.
-
+1. CSW base endpoint availability
+2. Supported CSW versions and any production/testing distinction
+3. `GetCapabilities` response structure and constraint values
+4. CKAN Action API base path and action names
+5. Example package identifiers such as `mesac12583` and `2018d036642`
+6. Expected response shapes for `package_search`, `package_show`, and recent activity endpoints
+7. Any network, authentication, proxy, or TLS assumptions documented in example code
 
 ## License
-This code repository's content are licensed under the [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/), the deed of which is stored in this repository here: [LICENSE](LICENSE).
 
+This repository content is described as Creative Commons Attribution 4.0 International (CC BY 4.0). Use the canonical license text here:
+
+- <https://creativecommons.org/licenses/by/4.0/>
 
 ## Contacts
-**South Australian Resource Information Gateway Team**,
 
-The Geological Survey of South Australia (GSSA),
+**South Australian Resource Information Gateway Team**
 
+The Geological Survey of South Australia (GSSA)  
 The Department for Energy and Mining (DEM)
 
-Head office
-Level 4, 11 Waymouth Street, 
+Head office  
+Level 4, 11 Waymouth Street  
 Adelaide, South Australia 5000
 
 <Dem.sarig@sa.gov.au>
-

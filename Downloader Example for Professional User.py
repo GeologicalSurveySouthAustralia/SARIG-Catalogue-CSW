@@ -1,61 +1,39 @@
-# Example: Download "recently changed dataset activity" from the SARIG Catalogue (CKAN Action API).
-# Note: This script downloads JSON activity metadata (not the dataset files themselves).
-#
+"""Export recent SARIG Catalogue activity metadata to a CSV file."""
 
 # Author: Alex Zou
-# Date: March 2026
 
-import os
-import requests
+from pathlib import Path
+
 import pandas as pd
-import urllib3
+import requests
 
-# 1. Setup & Security Bypass
-# Silences the 'InsecureRequestWarning' caused by verify=False (Please make sure you are on controlled network with a known TLS interception proxy)
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-# 2. Configuration
-# You can change the URL to search for gold, return up to 100 rows, IMPORTANT:package_search stores the list in data['result']['results'], please use json_normalize to flatten the nested dictionaries
-# URL = "https://catalog.sarig.sa.gov.au/api/3/action/package_search?q=gold&rows=100"
-URL = "https://catalog.sarig.sa.gov.au/api/3/action/recently_changed_packages_activity_list"
-FOLDER_NAME = "datafolder"
-FILE_NAME = "sarig_recently_changed_packages_activity.csv"
-FILE_PATH = os.path.join(FOLDER_NAME, FILE_NAME)
+ACTIVITY_URL = (
+    "https://catalog.sarig.sa.gov.au/api/3/action/"
+    "recently_changed_packages_activity_list"
+)
+OUTPUT = Path("datafolder") / "sarig_recently_changed_packages_activity.csv"
 
-# Mimic a real browser to avoid 403 Forbidden errors
-HEADERS = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-}
 
-# 3. Create the folder if it doesn't exist
-if not os.path.exists(FOLDER_NAME):
-    os.makedirs(FOLDER_NAME)
-    print(f"Created folder: {FOLDER_NAME}")
-
-# 4. Fetch the data
-try:
-    print("Connecting to SARIG API...")
-    response = requests.get(URL, headers=HEADERS, verify=False, timeout=15)
-    
-    # Raise an error if the HTTP request failed (e.g., 403, 404, 500)
+def main():
+    response = requests.get(
+        ACTIVITY_URL,
+        headers={"User-Agent": "SARIG-CKAN-Example/1.0"},
+        timeout=(5, 30),
+    )
     response.raise_for_status()
-    
-    data = response.json()
+    payload = response.json()
+    if not payload["success"]:
+        raise RuntimeError(f"CKAN activity request failed: {payload.get('error')}")
 
-    if data.get('success'):
-        # 5. Process and Save
-        activities = data['result']
-        df = pd.DataFrame(activities)
-        
-        # Save to the specific folder path
-        df.to_csv(FILE_PATH, index=False)
-        print(f"Success! Data saved to: {FILE_PATH}")
-        print(f"Total records retrieved: {len(df)}")
-    else:
-        print("API returned success=False. Check the URL or API status.")
+    activities = payload["result"]
+    if not isinstance(activities, list):
+        raise ValueError("Expected a list of CKAN activity records")
 
-except requests.exceptions.HTTPError as err:
-    print(f"HTTP Error occurred: {err}")
-except Exception as e:
-    print(f"An unexpected error occurred: {e}")
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(activities).to_csv(OUTPUT, index=False)
+    print(f"Exported {len(activities)} activity records to {OUTPUT}")
 
+
+if __name__ == "__main__":
+    main()
